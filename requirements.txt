@@ -1,0 +1,48 @@
+# API and application configuration
+# ChromaDB 1.0.12 requires FastAPI 0.115.9 exactly.
+fastapi==0.115.9
+uvicorn[standard]==0.34.2
+pydantic==2.11.5
+pydantic-settings==2.9.1
+python-multipart==0.0.20
+httpx==0.28.1
+python-dotenv==1.1.0
+PyYAML==6.0.2
+
+# Persistence and data processing
+SQLAlchemy==2.0.41
+pandas==2.2.3
+numpy==2.2.6
+
+# Agent orchestration and local open-source LLM access
+langchain==0.3.25
+langchain-core==0.3.65
+langchain-ollama==0.3.3
+langgraph==0.4.7
+# LangGraph 0.4.7 is from May 2025; pin its companion packages to the
+# compatible release line and prevent pip selecting their 2026 major releases.
+langgraph-checkpoint==2.0.26
+langgraph-prebuilt==0.2.0
+langgraph-sdk==0.1.42
+ollama==0.4.8
+chromadb==1.0.12
+
+# Model Context Protocol server
+mcp==1.9.4
+
+# EnergyPlus IDF manipulation. pyenergyplus ships with EnergyPlus, not PyPI.
+eppy==0.5.63
+
+# Dashboard and visualisation
+streamlit==1.45.1
+plotly==6.1.2
+
+# Operations
+psutil==7.0.0
+
+# Quality assurance
+pytest==8.3.5
+pytest-asyncio==0.26.0
+pytest-cov==6.1.1
+ruff==0.11.12
+mypy==1.16.0

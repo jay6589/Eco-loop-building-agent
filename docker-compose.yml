@@ -1,0 +1,69 @@
+name: eco-loop
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b-instruct}
+    command: ["sh", "-c", "ollama pull $${OLLAMA_MODEL}"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: api
+    platform: linux/amd64
+    ports:
+      - "8000:8000"
+    environment:
+      ECO_LOOP_ENVIRONMENT: production
+      ECO_LOOP_OLLAMA_BASE_URL: http://ollama:11434
+      ECO_LOOP_OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b-instruct}
+      ECO_LOOP_ENERGYPLUS_IDF_PATH: /opt/eco-loop/models/building.idf
+      ECO_LOOP_ENERGYPLUS_WEATHER_PATH: /opt/eco-loop/models/weather.epw
+    volumes:
+      - ./models:/opt/eco-loop/models:ro
+      - ./data:/opt/eco-loop/data
+      - ./logs:/opt/eco-loop/logs
+    depends_on:
+      ollama-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dashboard
+    platform: linux/amd64
+    ports:
+      - "8501:8501"
+    environment:
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  ollama_models:

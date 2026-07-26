@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Runtime data
+*.db
+logs/*.log
+data/exports/*
+!data/exports/.gitkeep
+
+# Environment and editor settings
+.env
+.streamlit/secrets.toml
+.DS_Store
